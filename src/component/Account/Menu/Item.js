@@ -15,9 +15,13 @@ export default function Item (props) {
         <Box title={item.label}
              sx={{
                  width: boxWidth(is_hover, is_selected, 33),
+                 // 利用側の box-sizing に左右されないように、1 行を 33px に固定する。
                  height: 33,
+                 boxSizing: 'border-box',
                  background: `rgba(${theme_color.r}, ${theme_color.g}, ${theme_color.b}, 1.0)`,
-                 padding: '4px',
+                 // 選択中とホバー中は、上下の padding を 0 にして、白い枠を行の高さ (33px) いっぱいにする。
+                 // 上下に 4px 残すと、白い枠が 25px になり、文字の上下の余白がほぼ 0 になる。
+                 padding: is_expanded ? '0px 4px' : '4px',
                  borderRadius: '5px',
                  marginLeft: 'auto',
                  marginRight: 'auto',
@@ -31,6 +35,7 @@ export default function Item (props) {
               background: background(is_hover, is_selected, theme_color),
               width: boxWidth(is_hover, is_selected, '100%'),
               height:'100%',
+              boxSizing: 'border-box',
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
