@@ -1,6 +1,9 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 
+// 選択中とホバー中の白い枠の周りの縁取りの太さ (px)。
+const ITEM_BORDER = 4;
+
 export default function Item (props) {
     const item = props.data;
     const is_selected = props.selected;
@@ -15,13 +18,18 @@ export default function Item (props) {
         <Box title={item.label}
              sx={{
                  width: boxWidth(is_hover, is_selected, 33),
-                 // 利用側の box-sizing に左右されないように、1 行を 33px に固定する。
-                 height: 33,
+                 // 利用側の box-sizing に左右されないように、border-box に固定する。
                  boxSizing: 'border-box',
+                 // 選択中とホバー中は、白い枠を 33px にし、その周りに 4px の縁取り (外の枠の背景) を付ける。
+                 // そのぶん外の枠を上下に 4px ずつ広げ (41px)、上下の margin -4px で打ち消して、
+                 // 1 行の高さは 33px のままにする (ホバーしても、並びがずれない)。
+                 // 上下に広げず 33px の中に padding 4px を取ると、白い枠が 25px になり、文字の上下の余白がほぼ 0 になる。
+                 height: is_expanded ? 33 + ITEM_BORDER * 2 : 33,
+                 // margin は、数値で渡すと MUI の spacing (8px 単位) になるので、px の文字列で渡す。
+                 marginTop:    is_expanded ? `-${ITEM_BORDER}px` : 0,
+                 marginBottom: is_expanded ? `-${ITEM_BORDER}px` : 0,
+                 padding: `${ITEM_BORDER}px`,
                  background: `rgba(${theme_color.r}, ${theme_color.g}, ${theme_color.b}, 1.0)`,
-                 // 選択中とホバー中は、上下の padding を 0 にして、白い枠を行の高さ (33px) いっぱいにする。
-                 // 上下に 4px 残すと、白い枠が 25px になり、文字の上下の余白がほぼ 0 になる。
-                 padding: is_expanded ? '0px 4px' : '4px',
                  borderRadius: '5px',
                  marginLeft: 'auto',
                  marginRight: 'auto',

@@ -15,6 +15,8 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+// 選択中とホバー中の白い枠の周りの縁取りの太さ (px)。
+var ITEM_BORDER = 4;
 function Item(props) {
   var item = props.data;
   var is_selected = props.selected;
@@ -29,13 +31,18 @@ function Item(props) {
     title: item.label,
     sx: {
       width: boxWidth(is_hover, is_selected, 33),
-      // 利用側の box-sizing に左右されないように、1 行を 33px に固定する。
-      height: 33,
+      // 利用側の box-sizing に左右されないように、border-box に固定する。
       boxSizing: 'border-box',
+      // 選択中とホバー中は、白い枠を 33px にし、その周りに 4px の縁取り (外の枠の背景) を付ける。
+      // そのぶん外の枠を上下に 4px ずつ広げ (41px)、上下の margin -4px で打ち消して、
+      // 1 行の高さは 33px のままにする (ホバーしても、並びがずれない)。
+      // 上下に広げず 33px の中に padding 4px を取ると、白い枠が 25px になり、文字の上下の余白がほぼ 0 になる。
+      height: is_expanded ? 33 + ITEM_BORDER * 2 : 33,
+      // margin は、数値で渡すと MUI の spacing (8px 単位) になるので、px の文字列で渡す。
+      marginTop: is_expanded ? "-".concat(ITEM_BORDER, "px") : 0,
+      marginBottom: is_expanded ? "-".concat(ITEM_BORDER, "px") : 0,
+      padding: "".concat(ITEM_BORDER, "px"),
       background: "rgba(".concat(theme_color.r, ", ").concat(theme_color.g, ", ").concat(theme_color.b, ", 1.0)"),
-      // 選択中とホバー中は、上下の padding を 0 にして、白い枠を行の高さ (33px) いっぱいにする。
-      // 上下に 4px 残すと、白い枠が 25px になり、文字の上下の余白がほぼ 0 になる。
-      padding: is_expanded ? '0px 4px' : '4px',
       borderRadius: '5px',
       marginLeft: 'auto',
       marginRight: 'auto'
